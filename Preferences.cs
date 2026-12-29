@@ -29,6 +29,7 @@ internal sealed class Preferences
     public int Limit { get; set; } = 60;
     public string Decoder { get; set; } = "none";
     public int Count { get; set; } = 4;
+    public bool Stacked { get; set; }
     public PaneState[] Panes { get; set; } = [];
     public Dictionary<string, long> Positions { get; set; } = new();
 
@@ -39,7 +40,7 @@ internal sealed class Preferences
             if (File.Exists(FileName))
             {
                 var p = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(FileName));
-                if (p?.Panes != null && p.Positions != null && p.Count is 1 or 2 or 4 or 6 or 9
+                if (p?.Panes != null && p.Positions != null && p.Count is 1 or 2 or 3 or 4 or 6 or 9
                     && p.Panes.All(x => x?.Files != null)) return p;
             }
         }

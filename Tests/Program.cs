@@ -37,6 +37,22 @@ class Test
                     for (int k = 0; k < data.Length; k += 4) if (Math.Abs(data[k + 1] - 120) > 5 || Math.Abs(data[k + 2] - 80) > 5 || data[k] != data[0]) return false;
                     return true;
                 }
+                Assert(w.Icon is BitmapSource icon && icon.PixelWidth > 0, "window icon");
+                var grid = (System.Windows.Controls.Primitives.UniformGrid)wall;
+                foreach (int count in new[] { 2, 3 })
+                foreach (bool stacked in new[] { false, true })
+                {
+                    Invoke("SetSplit", count, stacked);
+                    bool Correct() => grid.Columns == (stacked ? 1 : count) && grid.Rows == (stacked ? count : 1) && grid.Children.Count == count;
+                    Assert(Correct(), $"split {count} stacked={stacked}");
+                    Invoke("Full", w, new RoutedEventArgs());
+                    w.UpdateLayout();
+                    Assert(Correct() && grid.Children.Cast<VideoPane>().All(cell =>
+                        Math.Abs(cell.ActualWidth * grid.Columns - grid.ActualWidth) < 3 &&
+                        Math.Abs(cell.ActualHeight * grid.Rows - grid.ActualHeight) < 3), "equal fullscreen cells");
+                    Invoke("Full", w, new RoutedEventArgs());
+                    Assert(Correct(), "restore split");
+                }
                 foreach (var n in new[] { 1, 2, 6, 9, 4 }) { Invoke("Layout", n); Assert(wall.Children.Count == n, "layout " + n); }
                 Invoke("LoadFiles", p, Enumerable.Repeat(file, 9).ToArray());
                 Assert(p.Save().Index == 0 && ((TextBlock)p.FindName("TitleText")).Text.StartsWith("1/3"), "9 files");
@@ -74,6 +90,7 @@ class Test
                 other.Clear(); other.Restore(p.Save(), true);
                 await Task.Delay(1050);
                 Assert(Valid(other) && other.Muted && other.Repeating && other.Save().Speed == 1.5, "restore");
+                Invoke("SetSplit", 3, true);
                 Invoke("ShowOptions", w, new RoutedEventArgs());
                 await Task.Delay(200);
             }
@@ -81,7 +98,13 @@ class Test
             finally { w.Close(); }
         };
         app.Run(w);
-        if (!System.IO.File.Exists(System.IO.Path.Combine(dir, "settings.json"))) Environment.ExitCode = 3;
+        var settingsFile = System.IO.Path.Combine(dir, "settings.json");
+        var load = typeof(MainWindow).Assembly.GetType("SplitSteam.Preferences")!.GetMethod("Load", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var saved = load.Invoke(null, null)!;
+        bool restored = (int)saved.GetType().GetProperty("Count")!.GetValue(saved)! == 3
+            && (bool)saved.GetType().GetProperty("Stacked")!.GetValue(saved)!;
+        Console.WriteLine($"saved split {restored}");
+        if (!System.IO.File.Exists(settingsFile) || !restored) Environment.ExitCode = 3;
         foreach (var path in new[] { file, wide, bad }) System.IO.File.Delete(path);
     }
 }

@@ -84,7 +84,13 @@ public partial class MainWindow : Window
     void Zoom(VideoPane? selected)
     {
         focus = selected;
-        Wall.Columns = selected != null ? 1 : panes.Length switch { 1 => 1, 6 or 9 => 3, _ => 2 };
+        Wall.Columns = selected != null ? 1 : panes.Length switch
+        {
+            1 => 1,
+            2 or 3 => prefs.Stacked ? 1 : panes.Length,
+            6 or 9 => 3,
+            _ => 2
+        };
         Wall.Rows = selected != null ? 1 : panes.Length / Wall.Columns;
         if (selected != null) Select(selected);
         foreach (var pane in panes)

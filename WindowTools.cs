@@ -80,6 +80,12 @@ public partial class MainWindow
         selected = pane;
         for (int i = 0; i < panes.Length; i++) panes[i].SelectPane(panes[i] == pane, i + 1);
     }
+    void SetSplit(int count, bool stacked)
+    {
+        prefs.Stacked = stacked;
+        Layout(count);
+    }
+
     void Layout(int count)
     {
         prefs.Count = count;
@@ -175,7 +181,13 @@ public partial class MainWindow
             if (d.ShowDialog(this) == true) Expand(selected, [d.FolderName]);
         });
         var grid = menu.Item("화면 분할");
-        foreach (int count in new[] { 1, 2, 4, 6, 9 }) grid.Item($"{count}분할", () => Layout(count), panes.Length == count);
+        grid.Item("1분할", () => Layout(1), panes.Length == 1);
+        foreach (int count in new[] { 2, 3 })
+        {
+            grid.Item($"{count}분할 · 좌우 나란히 ({count}열)", () => SetSplit(count, false), panes.Length == count && !prefs.Stacked);
+            grid.Item($"{count}분할 · 위아래로 ({count}행)", () => SetSplit(count, true), panes.Length == count && prefs.Stacked);
+        }
+        foreach (int count in new[] { 4, 6, 9 }) grid.Item($"{count}분할", () => Layout(count), panes.Length == count);
         menu.Item("동기 재생 · 선택 화면 기준", () =>
         {
             sync = !sync;
