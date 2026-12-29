@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:SplitSteam"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <ResourceDictionary Source="Themes/Light.xaml" />
 
     </Application.Resources>
 </Application>

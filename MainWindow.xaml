@@ -3,57 +3,53 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:SplitSteam"
  Title="SplitSteam" Width="1240" Height="800" MinWidth="920" MinHeight="600"
- WindowStartupLocation="CenterScreen" Background="#0C0F14" Foreground="#EDF2FA"
- FontFamily="Segoe UI, Malgun Gothic" UseLayoutRounding="True" PreviewKeyDown="OnKey">
- <Window.Resources>
-  <Style TargetType="Button">
-   <Setter Property="Background" Value="#242B36"/>
-   <Setter Property="Foreground" Value="#E3E9F3"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Padding" Value="13,8"/>
-   <Setter Property="Margin" Value="3,0"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="Box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".76"/></Trigger>
-       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".52"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".35"/></Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <Style TargetType="Slider">
-   <Setter Property="VerticalAlignment" Value="Center"/>
-   <Setter Property="IsMoveToPointEnabled" Value="True"/>
-  </Style>
- </Window.Resources>
- <DockPanel Margin="16,0,16,10">
-  <DockPanel DockPanel.Dock="Top" Height="72">
-   <UniformGrid Rows="2" Columns="2" Width="30" Height="30" Margin="0,0,10,0">
-    <Border Background="#54E3C2" CornerRadius="3" Margin="1"/>
-    <Border Background="#2A887D" CornerRadius="3" Margin="1"/>
-    <Border Background="#2A887D" CornerRadius="3" Margin="1"/>
-    <Border Background="#54E3C2" CornerRadius="3" Margin="1"/>
-   </UniformGrid>
-   <TextBlock Text="SplitSteam" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
-   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-    <Button Click="OpenMany" Background="#54E3C2" Foreground="#081F20" FontWeight="Bold">＋  영상 열기</Button>
-    <Button Click="PlayAll" Margin="16,0,3,0">▶  전체 재생</Button>
-    <Button Click="PauseAll">Ⅱ  전체 일시정지</Button>
-    <Button Click="RestartAll">↺  처음부터</Button>
-    <Button Click="MuteAll" x:Name="Audio">전체 음소거</Button>
-    <Button Click="Full" FontFamily="Segoe MDL2 Assets" ToolTip="전체 화면 (F11)">&#xE740;</Button>
-   </StackPanel>
-  </DockPanel>
-  <DockPanel DockPanel.Dock="Bottom" Margin="5,10,5,1" TextBlock.Foreground="#97A5BA">
-   <TextBlock Text="각 화면에 파일을 끌어 놓으세요"/>
-   <TextBlock HorizontalAlignment="Right" Text="Space  전체 재생 / 일시정지      ·      더블클릭  한 화면 확대      ·      F11  전체 화면"/>
-  </DockPanel>
-  <UniformGrid x:Name="Wall" Columns="2" Rows="2"/>
+ WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindowStyle}"
+ PreviewKeyDown="OnKey">
+ <Grid>
+ <DockPanel>
+  <Border Name="Toolbar" DockPanel.Dock="Top" Height="72" Padding="20,0" Background="{DynamicResource PanelBrush}"
+          BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+   <DockPanel VerticalAlignment="Center">
+    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentFillBrush}">
+     <UniformGrid Rows="2" Columns="2" Margin="7">
+      <Border Background="White" CornerRadius="2" Margin="1"/>
+      <Border Background="White" CornerRadius="2" Margin="1" Opacity=".65"/>
+      <Border Background="White" CornerRadius="2" Margin="1" Opacity=".65"/>
+      <Border Background="White" CornerRadius="2" Margin="1"/>
+     </UniformGrid>
+    </Border>
+    <TextBlock Text="SplitSteam" FontSize="21" FontWeight="SemiBold" Margin="12,0,16,0" VerticalAlignment="Center"/>
+    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
+     <StackPanel Orientation="Horizontal">
+      <Button Click="OpenMany" Style="{StaticResource PrimaryButtonStyle}">＋  영상 열기</Button>
+      <Button Click="PlayAll" Margin="14,3,3,3">▶  전체 재생</Button>
+      <Button Click="PauseAll">Ⅱ  전체 일시정지</Button>
+      <Button Click="RestartAll">↺  처음부터</Button>
+      <Button Name="RepeatAll" Click="ToggleRepeatAll" ToolTip="각 영상이 끝날 때마다 처음부터 재생 (R)">전체 반복 꺼짐</Button>
+      <Button Click="MuteAll" x:Name="Audio">전체 음소거</Button>
+      <Button Name="Options" Click="ShowOptions">설정 ▾</Button>
+      <Button Click="Full" FontFamily="Segoe MDL2 Assets" ToolTip="전체 화면 (F11)">&#xE740;</Button>
+     </StackPanel>
+    </Viewbox>
+   </DockPanel>
+  </Border>
+  <Border Name="Footer" DockPanel.Dock="Bottom" Height="38" Padding="20,0" Background="{DynamicResource PanelBrush}"
+          BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+   <DockPanel VerticalAlignment="Center" TextElement.Foreground="{DynamicResource SecondaryBrush}" TextElement.FontSize="12">
+    <TextBlock Name="Notice" Text="파일이나 폴더를 끌어 놓으세요" TextTrimming="CharacterEllipsis"/>
+    <TextBlock HorizontalAlignment="Right" Text="Space  재생      ·      우클릭  메뉴      ·      F11  전체 화면      ·      F12  성능"/>
+   </DockPanel>
+  </Border>
+  <UniformGrid x:Name="Wall" Columns="2" Rows="2" Margin="12,8"/>
  </DockPanel>
+ <Border Name="Floating" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+         Margin="20" Padding="6" CornerRadius="12" Background="{DynamicResource PanelBrush}">
+  <StackPanel Orientation="Horizontal">
+   <Button Click="PlayAll">전체 재생</Button><Button Click="PauseAll">일시정지</Button>
+   <Button Click="MuteAll">음소거 전환</Button><Button Click="Full">전체 화면 종료</Button>
+  </StackPanel>
+ </Border>
+ <TextBlock Name="Metrics" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,76" IsHitTestVisible="False"
+            Visibility="Collapsed" Background="#DA132136" Padding="14" Foreground="White"/>
+ </Grid>
 </Window>
